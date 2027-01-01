@@ -50,12 +50,24 @@ export interface AvatarShopItem {
   skin?: SkinId // 피부 아이템만 — 캐릭터 피부색 (skins.ts)
   ideaBy?: string // 아바타 아이디어 공모전 수상작 — 아이디어를 낸 회원 닉네임(가린 것, 예: '혱*'). 아이템 이름 밑에 "Idea by 혱*"로 보인다
   fullHead?: boolean // 머리 아이템만 — 머리카락이 아니라 얼굴까지 통째로 바꾸는 머리 (얼굴이 가려지고 눈을 깜빡이지 않는다)
+  // 모자 아이템만 — 상점 머리(hairItem) 위에 쓸 때 맞추는 방법 (compose.ts fitHat). 안 적으면 'band'. 세트 머리 장식도 'band'
+  //   cover: 머리를 덮는 모자(비니·캡) — 모자 위로 튀어나온 머리를 모자 속에 넣는다(지운다). 위치는 그대로
+  //   top:   머리 위에 얹는 장식(왕관·새싹) — 머리 꼭대기까지 올리고, 머리색에 묻히지 않게 짙은 테두리를 두른다
+  //   band:  머리띠류(토끼 귀·헤드폰) — 머리 꼭대기까지 올린다
+  // 새 머리는 따로 적을 것 없이 그림에서 꼭대기 높이를 재서 맞춘다. 확인: node scripts/preview-hair-hats.mjs <머리 id>
+  hatFit?: HatFit
+  // 머리 아이템만 — 이 머리에는 도저히 안 맞는 모자 id. 그 모자를 써도 벗기지 않고 그림에서만 숨긴다 (꾸미기 화면에 안내가 뜬다)
+  hideHats?: string[]
 }
+
+export type HatFit = 'cover' | 'top' | 'band'
 
 export const AVATAR_SHOP_ITEMS: AvatarShopItem[] = [
   // ── 세트 — 그림은 hdExtra.ts에 두 장: id(옷 · 상의 자리) + id-head(머리 장식 · 모자 자리). 머리카락·얼굴은 그대로 ──
   // 산타 카리나: 빨간 토끼 귀 머리띠(호랑가시 잎) + 흰 털 장식 빨간 드레스
   { id: 'set-santa-karina', name: '산타 카리나', price: 5000, slot: 'set', ideaBy: '혱*' },
+  // 제4회 공모전 1등 — 손발 없이 옷 안에 쏙 들어가는 눈사람 코스프레 (후드·목도리·단추·나뭇가지 팔). 발판 자리까지 내려와서 compose.ts NO_STRIP_ITEMS에도 적는다
+  { id: 'set-snowman', name: '통통 눈사람 세트', price: 5000, slot: 'set', ideaBy: 't******9' },
   // ── 피부 — 캐릭터 피부색 (색은 skins.ts). 안 입으면 기본 피부 ──
   { id: 'skin-fair', name: '하얀 피부', price: 1000, slot: 'skin', skin: 'fair', ideaBy: 'D***Y' },
   { id: 'skin-tan', name: '구릿빛 피부', price: 1000, slot: 'skin', skin: 'tan', ideaBy: 'D***Y' },
@@ -103,12 +115,14 @@ export const AVATAR_SHOP_ITEMS: AvatarShopItem[] = [
     name: '빨간 방울 비니',
     price: 2000,
     slot: 'hat',
+    hatFit: 'cover',
   },
   {
     id: 'hat-cap',
     name: '갈색 캡모자',
     price: 2000,
     slot: 'hat',
+    hatFit: 'cover',
   },
   {
     id: 'held-flowers',
@@ -133,6 +147,7 @@ export const AVATAR_SHOP_ITEMS: AvatarShopItem[] = [
     name: '반짝 왕관',
     price: 2000,
     slot: 'hat',
+    hatFit: 'top',
   },
   {
     id: 'hat-cat-headphones',
@@ -145,6 +160,7 @@ export const AVATAR_SHOP_ITEMS: AvatarShopItem[] = [
     name: '새싹 머리핀',
     price: 2000,
     slot: 'hat',
+    hatFit: 'top',
   },
   {
     id: 'shoes-sneakers',
@@ -240,6 +256,24 @@ export const AVATAR_SHOP_ITEMS: AvatarShopItem[] = [
     room: 'sunset',
     ideaBy: 'D***Y',
   },
+  // 제4회 공모전 2등 — 눈 내리는 크리스마스 (그림 파일 + 내리는 눈 움직임, rooms.ts)
+  {
+    id: 'bg-xmas-snow',
+    name: '눈 오는 크리스마스',
+    price: 5000,
+    slot: 'background',
+    room: 'xmas',
+    ideaBy: '거**프',
+  },
+  // 제4회 공모전 3등 — 양말 걸린 벽난로 (그림 파일 + 불꽃 일렁임 움직임, rooms.ts)
+  {
+    id: 'bg-fireplace',
+    name: '양말 걸린 벽난로',
+    price: 5000,
+    slot: 'background',
+    room: 'fireplace',
+    ideaBy: '토*쓰',
+  },
   {
     id: 'top-neko-hoodie',
     name: '네코 후드티',
@@ -318,6 +352,7 @@ export const AVATAR_SHOP_ITEMS: AvatarShopItem[] = [
     price: 3000,
     slot: 'hairItem',
     fullHead: true,
+    hideHats: ['hat-cat-headphones'], // 헤드폰 띠가 뾰족한 머리 위에 떠 버린다
   },
   // 아이디어 공모전 12월 1주차 3등 — 검정고무신풍 머리 (애니판 실루엣, 이마 5줄 줄임, 가는 갈색 아치 눈썹)
   {
